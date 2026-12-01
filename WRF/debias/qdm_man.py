@@ -1,4 +1,3 @@
-#%%
 """
 Author: Sydney Smith
 Date Created: September 29, 2026
@@ -33,7 +32,7 @@ log_path = str(current_dir / 'log')
 os.makedirs(log_path, exist_ok = True)
 
 # String filename
-log_filename = datetime.now().strftime('log/%Y-%m-%d_%H-%M-%S.log')
+log_filename = datetime.now().strftime('log/qd%Y-%m-%d_%H-%M-%S.log')
 
 # Custom format for log prints
 log_format = log_format = '<cyan>{time:HH:mm:ss}</cyan> | <level>{level:>8}</level> | <yellow>{name}</yellow>:<cyan>{function}</cyan>:line <magenta>{line}</magenta> - <level>{message}</level>'

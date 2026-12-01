@@ -164,7 +164,7 @@ def db_process_map(save_name = 'db_process_map', save = False):
                 orientation = 'vertical', 
                 label = f'tmmx ({units["tmmx"]})', 
                 ticks = [270, 272, 274, 276, 278, 280, 282, 284],
-                shrink = 0.65, 
+                shrink = 0.45, 
                 pad = 0.05
                 )
 
@@ -187,7 +187,7 @@ def db_process_map(save_name = 'db_process_map', save = False):
                 orientation = 'vertical', 
                 label = f'tmmx bias ({units["tmmx"]})', 
                 ticks = [-10, -8, -6, -4, -2, 0, 2],
-                shrink = 0.65, 
+                shrink = 0.45, 
                 pad = 0.05
                 )
 
@@ -213,7 +213,7 @@ def db_process_map(save_name = 'db_process_map', save = False):
         ax.clabel(ele_data, inline = True, fmt = '%1.0f', fontsize = 6)
 
         # Add letter labels to sub plots
-        ax.text(0.02, 0.93, label, fontsize = 20, transform = ax.transAxes)
+        ax.text(0.02, 0.92, label, fontsize = 20, transform = ax.transAxes)
 
         # Add outlines of lakes
         lakes = cfeature.NaturalEarthFeature(category = 'physical', name = 'lakes', scale = '10m', facecolor = 'none', edgecolor = 'peru', zorder = 5)
@@ -1039,13 +1039,13 @@ if __name__ == '__main__':
     #     concat_ds(variable)
     #     logger.info(f'Concatenation complete for {variable}.')
 
-    # db_pro_map = db_process_map('tmmx_debiasing_process_feb', save = True)
+    db_pro_map = db_process_map('tmmx_debiasing_process_feb', save = True)
     # sph_scatter = annual_scatter(stats = ['median', '0.95', '0.05'], save_name = 'annual_scatter_sph', save = True)
     # trend = trend_plt('tmmn_vs_tmmx_trend_plt', save = True)
     # cdf = cdf_plt('tmmn_pr_srad_uas_cdf_plt', save = True)
     # bias_map = seasonal_bias(save = True)
     # pr_cdf_plt = pr_cdf(save_name = 'pr_cdf_plot', save = True)
-    cc_heat_map = heat_map(save = True)
+    # cc_heat_map = heat_map(save = True)
 
 
 
