@@ -32,7 +32,7 @@ log_path = str(current_dir / 'log')
 os.makedirs(log_path, exist_ok = True)
 
 # String filename
-log_filename = datetime.now().strftime('log/qd%Y-%m-%d_%H-%M-%S.log')
+log_filename = datetime.now().strftime('log/%Y-%m-%d_%H-%M-%S_qdm.log')
 
 # Custom format for log prints
 log_format = log_format = '<cyan>{time:HH:mm:ss}</cyan> | <level>{level:>8}</level> | <yellow>{name}</yellow>:<cyan>{function}</cyan>:line <magenta>{line}</magenta> - <level>{message}</level>'
@@ -684,7 +684,14 @@ if __name__ == '__main__':
     obs_path = glob.glob(str(current_dir / 'gridMET' / f'*{var}*.nc'))
     obs = xr.open_dataset(obs_path[0], decode_times = True)
 
-    mod_path = glob.glob(str(current_dir / 'daily' / f'*{var}*.nc'))
+    # Only pull in corrected model wind data if appicable
+    if var == 'uas' or var == 'vas':
+        mod_path = glob.glob(str(current_dir / 'daily' / f'*{var}*corrected*.nc'))
+
+    # Other variables don't need to scan for corrected data
+    else:
+        mod_path = glob.glob(str(current_dir / 'daily' / f'*{var}*.nc'))
+
     mod = xr.open_dataset(mod_path[0], decode_times = True)
 
     # Slice model data down to historical and future period respectively

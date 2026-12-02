@@ -3,13 +3,13 @@
 #SBATCH --cluster=notchpeak
 #SBATCH --account=uspcasw-np
 #SBATCH --partition=uspcasw-np
-#SBATCH --job-name=vas
+#SBATCH --job-name=uas
 #SBATCH --time=3-00:00:00
 #SBATCH --mem=20GB
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --output=vas.out    
-#SBATCH --error=vas.err
+#SBATCH --output=uas.out    
+#SBATCH --error=uas.err
  
 # Load in software -> might need to change depending on cluster
 module load miniforge3 # Uses conda
@@ -20,7 +20,7 @@ conda activate debias_env
 # tmmn, tmmx, pr, sph, srad, vas, uas
 
 # Define variables
-export variable="vas"
+export variable="uas"
 export domain="03"
 export WRF_in="/uufs/chpc.utah.edu/common/home/strong-group7/husile/gsl/wrfout_multimodel/"
 export MET_in="/uufs/chpc.utah.edu/common/home/strong-group7/savanna/maca/gridmet/"
@@ -32,8 +32,8 @@ export dry_day_threshold=6.6e-5 # PR:0.254 mm (0.01 in) & SPH:6.6e-5 kg kg-1
 # Point to python bin in olympics
 PYTHON_BIN="/uufs/chpc.utah.edu/common/home/strong-group7/sydney/miniforge3_envs/debias_env/bin/python"
 
-# # Call python file
-# ${PYTHON_BIN} preprocessing.py 
+# Call python file
+${PYTHON_BIN} preprocessing.py 
 
 # Run wind correction script if necessary 
 if [ "$variable" = "uas" ]; then
@@ -56,9 +56,8 @@ if [ "$variable" = "uas" ]; then
         ${PYTHON_BIN} wind_conversion.py
 
     fi
-fi
 
-if [ "$variable" = "vas" ]; then
+elif [ "$variable" = "vas" ]; then
 
     # Check if uas preprocessing script has already been run
     file="daily/wrf_raw_GSLBIP_multimodel_ssp245_uas.nc"
@@ -79,6 +78,9 @@ if [ "$variable" = "vas" ]; then
 
     fi
 fi
+
+# Redefine variable of interest
+export variable="uas"
 
 # Call python file
 ${PYTHON_BIN} qdm_man.py 

@@ -33,7 +33,7 @@ log_path = str(current_dir / 'log')
 os.makedirs(log_path, exist_ok = True)
 
 # String filename
-log_filename = datetime.now().strftime('log/preprocessing_%Y-%m-%d_%H-%M-%S.log')
+log_filename = datetime.now().strftime('log/%Y-%m-%d_%H-%M-%S_preprocessing.log')
 
 # Custom format for log prints
 log_format = log_format = '<cyan>{time:HH:mm:ss}</cyan> | <level>{level:>8}</level> | <yellow>{name}</yellow>:<cyan>{function}</cyan>:line <magenta>{line}</magenta> - <level>{message}</level>'
@@ -564,3 +564,4 @@ if __name__ == '__main__':
 
     # Force script to stop running once code is finished
     sys.exit(0)
+

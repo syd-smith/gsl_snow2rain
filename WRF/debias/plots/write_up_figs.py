@@ -43,7 +43,7 @@ log_path = str(current_dir / 'log')
 os.makedirs(log_path, exist_ok = True)
 
 # String filename
-log_filename = datetime.now().strftime('log/%Y-%m-%d_%H-%M-%S.log')
+log_filename = datetime.now().strftime('log/%Y-%m-%d_%H-%M-%S_write_up_figs.log')
 
 # Custom format for log prints
 log_format = log_format = '<cyan>{time:HH:mm:ss}</cyan> | <level>{level:>8}</level> | <yellow>{name}</yellow>:<cyan>{function}</cyan>:line <magenta>{line}</magenta> - <level>{message}</level>'
@@ -113,8 +113,6 @@ def db_process_map(save_name = 'db_process_map', save = False):
 
     # Open datasets
     obs, hist, fut, debiased_hist, debiased_fut = open_datasets('tmmx', mod_sep = True)
-    bias_path = glob.glob(str(parent_dir / 'wrfout' / 'bias' / f'*tmmx*.nc'))
-    bias = xr.open_dataset(bias_path[0])
 
     # Initialize plot
     fig, ax = plt.subplots(1, 3, figsize = (15, 6), subplot_kw = {'projection': ccrs.PlateCarree()})
@@ -131,7 +129,6 @@ def db_process_map(save_name = 'db_process_map', save = False):
     # Average model data
     hist_mean = hist.sel(time = (hist.time.dt.month == 2) & (hist.time.dt.year.isin(range(1985, 2015)))).mean(dim = 'time')
     debiased_hist_mean = debiased_hist.sel(time = (hist.time.dt.month == 2) & (hist.time.dt.year.isin(range(1985, 2015)))).mean(dim = 'time')
-    bias_mean = bias.sel(time = (bias.time.dt.month == 2)).mean(dim = 'time')
 
     # Normalize colorbar for raw and debiased model data
     mod_norm = mcolors.TwoSlopeNorm(vmin = 270, vmax = 290, vcenter = 280)
@@ -157,22 +154,26 @@ def db_process_map(save_name = 'db_process_map', save = False):
                 )
 
     # Add colorbar for model data on the left side of plots
-    mod_ax = fig.add_axes([0.05, 0.17, 0.02, 0.65])
+    mod_ax = fig.add_axes([0.05, 0.27, 0.02, 0.45])
     fig.colorbar(db_map,
                 cax = mod_ax, 
                 norm = mod_norm, 
                 orientation = 'vertical', 
                 label = f'tmmx ({units["tmmx"]})', 
                 ticks = [270, 272, 274, 276, 278, 280, 282, 284],
-                shrink = 0.45, 
                 pad = 0.05
                 )
 
+    # Calculate the bias (anomaly)
+    bias = hist_mean - debiased_hist_mean
+    logger.info(bias)
+    logger.info('Initial bias calculations complete for tmmx.')
+
     # Plot bias data
     anom_norm = mcolors.TwoSlopeNorm(vmin = -10, vcenter = 0, vmax = 10)
-    anom_map = axes[2].contourf(bias.lon.values[0],
-                                bias.lat.values[0], 
-                                bias_mean['tmmx'].values,
+    anom_map = axes[2].contourf(obs.lon.values[0],
+                                obs.lat.values[0], 
+                                bias['tmmx'].values,
                                 shading = 'nearest',
                                 cmap = cmap('hotcold_18lev'),
                                 transform = ccrs.PlateCarree(), # Tells cartopy lat/lon values are in degrees
@@ -180,14 +181,13 @@ def db_process_map(save_name = 'db_process_map', save = False):
                 )
 
     # Add a colorbar centered on zero
-    anom_ax = fig.add_axes([0.92, 0.17, 0.02, 0.65])
+    anom_ax = fig.add_axes([0.92, 0.27, 0.02, 0.45])
     cbar = fig.colorbar(anom_map, 
                 cax = anom_ax,
                 norm = anom_norm, 
                 orientation = 'vertical', 
                 label = f'tmmx bias ({units["tmmx"]})', 
                 ticks = [-10, -8, -6, -4, -2, 0, 2],
-                shrink = 0.45, 
                 pad = 0.05
                 )
 
@@ -379,7 +379,6 @@ def cdf_plt(save_name, save = False):
     This function was intended to create a four pannel plot relecting four dates passed 
     with one date in each season (a seasonal pannel cdf plot).
     """
-    import math
     from statsmodels.distributions.empirical_distribution import ECDF
 
     # Adjust plot size to number of variables
@@ -521,7 +520,7 @@ def pr_cdf(save_name = 'pr_cdf_plot', save = False):
     This function was intended to create a four pannel plot relecting four dates passed 
     with one date in each season (a seasonal pannel cdf plot).
     """
-    import math
+
     from statsmodels.distributions.empirical_distribution import ECDF
     logger.info('Creating cdf plot for pr.')
 
@@ -662,7 +661,6 @@ def annual_scatter(stats = ['median'], save_name = 'annual_scatter', save = Fals
     """
     Create a scatter plot showing the annual cycle of given data over the entire spatial region based on that stat argument passed.
     """
-    import math
 
     # Open datasets
     obs, hist, fut, db_hist, db_fut = open_datasets('sph', mod_sep = True)

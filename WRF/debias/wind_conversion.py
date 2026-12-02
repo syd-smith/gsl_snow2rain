@@ -29,7 +29,7 @@ log_path = str(current_dir / 'log')
 os.makedirs(log_path, exist_ok = True)
 
 # String filename
-log_filename = datetime.now().strftime('log/wind_conversion_%Y-%m-%d_%H-%M-%S.log')
+log_filename = datetime.now().strftime('log/%Y-%m-%d_%H-%M-%S_wind_conversion.log')
 
 # Custom format for log prints
 log_format = log_format = '<cyan>{time:HH:mm:ss}</cyan> | <level>{level:>8}</level> | <yellow>{name}</yellow>:<cyan>{function}</cyan>:line <magenta>{line}</magenta> - <level>{message}</level>'
@@ -79,7 +79,7 @@ def apply_uvmet(u, v):
     logger.info(f'cone factor: {cone}')
 
     # Pass input values into uvmet function
-    wind = uvmet(u, v, u.lat.values[0], u.lon.values[0], cen_long, cone)
+    wind = uvmet(u['uas'], v['vas'], u.lat.values[0], u.lon.values[0], cen_long, cone)
 
     # Seperate u and v components of wind and save to metadata from previous xr.dataset
     u['uas'] = wind[0]
@@ -107,8 +107,8 @@ if __name__ == '__main__':
     os.makedirs(output_dir, exist_ok = True) # Don't make if it already exists
 
     # Generate save name for debiased data
-    u_path = os.path.join(output_dir, f'wrf_raw_GSLBIP_multimodel_ssp245_uas.nc')
-    v_path = os.path.join(output_dir, f'wrf_raw_GSLBIP_multimodel_ssp245_vas.nc')
+    u_path = os.path.join(output_dir, f'wrf_raw_GSLBIP_multimodel_ssp245_uas_corrected.nc')
+    v_path = os.path.join(output_dir, f'wrf_raw_GSLBIP_multimodel_ssp245_vas_corrected.nc')
 
     # Save data to netCDF file
     u_hist_new.to_netcdf(u_path)
