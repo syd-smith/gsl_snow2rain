@@ -1,4 +1,3 @@
-#%%
 """
 Author: Sydney Smith
 Date Created: November 12, 2026
@@ -206,7 +205,7 @@ def db_process_map(save_name = 'db_process_map', save = False):
         ele_data = ax.contour(obs.lon.values[0],
                         obs.lat.values[0], 
                         ele_ds['HGT'].values, 
-                        levels = [1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000], 
+                        levels = [1000, 1500, 2000, 2500, 3000], 
                         colors = 'k', 
                         linewidths = 0.5, 
                         transform = ccrs.PlateCarree())

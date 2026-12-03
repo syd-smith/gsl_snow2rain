@@ -233,7 +233,7 @@ def trend_plt(var, obs, hist, fut, db_hist, db_fut, date, lat, lon, save_name = 
     # Opt to save image to sub directory
     if save:
         os.makedirs(current_dir / 'figures' / var, exist_ok = True)
-        save_path = current_dir / 'figures' / var / f'{save_name}.png'
+        save_path = current_dir / 'figures' / var / f'{save_name}_new.png'
         fig.savefig(save_path, dpi = 300, bbox_inches = 'tight')
         logger.success(f'Trend plot saved to: {save_path}')
 
@@ -942,8 +942,8 @@ def main(var, bias_type, wrf_output_location, elevation = False):
 
     # Plot selections
     # scatter = annual_scatter(var, obs, hist, fut, debiased_hist, debiased_fut, lat, lon, stats = ['median', 0.95, 0.5], save_name = f'annual_scatter_{place}_{var}', save = True) 
-    # trend = trend_plt(var, obs, hist, fut, debiased_hist, debiased_fut, '1985-03-05', lat, lon, save_name = f'trend_plot_{place}_{var}', save = True)
-    cdf = cdf_plt(var, obs, mod, debiased_hist, debiased_fut, dates = ['2070-01-15', '2070-04-15', '2070-07-15', '2070-10-15'], lat = lat, lon = lon, save_name = f'cdf_{place}_{var}_right',save = True) 
+    trend = trend_plt(var, obs, hist, fut, debiased_hist, debiased_fut, '1985-03-05', lat, lon, save_name = f'trend_plot_{place}_{var}', save = True)
+    # cdf = cdf_plt(var, obs, mod, debiased_hist, debiased_fut, dates = ['2070-01-15', '2070-04-15', '2070-07-15', '2070-10-15'], lat = lat, lon = lon, save_name = f'cdf_{place}_{var}_right', save = True) 
     # seasonal = seasonal_bias(var, fut, debiased_fut, bias_type, save_name = f'seasonal_bias_{var}', save = True)
     # bias_map = min_n_max_bias(var, fut, debiased_fut, bias_type, save_name = f'min_n_max_{var}', save = True) 
     # bias = bias_scatter(var, raw, debiased, save = True)
@@ -960,8 +960,8 @@ if __name__ == '__main__':
 
     # Only inputs required
     main(
-        var = 'pr', 
-        bias_type = 'multiplicative',
+        var = 'vas', 
+        bias_type = 'additive',
         wrf_output_location = '/uufs/chpc.utah.edu/common/home/strong-group7/husile/gsl/wrfout_multimodel/wrfout_multimodel_hist_1984-2014'
     )
 

@@ -51,6 +51,10 @@ def apply_uvmet(u, v):
     # Check for nans in both datasets
     if u['uas'].isnull().any() or v['vas'].isnull().any():
         logger.error('NANs detected in dataset.')
+        logger.info(f'NaNs in u data: {float(u["uas"].isnull().sum().values)}')
+        logger.info(u['uas'])
+        logger.info(f'NaNs in v data: {float(v["vas"].isnull().sum().values)}')
+        logger.info(v['vas'])
         return None
 
     else:
@@ -81,9 +85,13 @@ def apply_uvmet(u, v):
     # Pass input values into uvmet function
     wind = uvmet(u['uas'], v['vas'], u.lat.values[0], u.lon.values[0], cen_long, cone)
 
+    # Create copy of dataset to avoid modifying original data
+    u_copy = u.copy(deep = True)
+    v_copy = v.copy(deep = True)
+
     # Seperate u and v components of wind and save to metadata from previous xr.dataset
-    u['uas'] = wind[0]
-    v['vas'] = wind[1]
+    u_copy['uas'].data = wind[0].data
+    v_copy['vas'].data = wind[1].data
     logger.info('Wind data corrected!')
 
     return u, v
@@ -114,6 +122,4 @@ if __name__ == '__main__':
     u_hist_new.to_netcdf(u_path)
     v_hist_new.to_netcdf(v_path)
     logger.success(f'Files saved to: {u_path} and {v_path}')
-
-
 

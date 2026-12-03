@@ -1,3 +1,4 @@
+#%%
 """
 Author: Sydney Smith
 Date Created: September 29, 2026
@@ -686,7 +687,7 @@ if __name__ == '__main__':
 
     # Only pull in corrected model wind data if appicable
     if var == 'uas' or var == 'vas':
-        mod_path = glob.glob(str(current_dir / 'daily' / f'*{var}*corrected*.nc'))
+        mod_path = glob.glob(str(current_dir / 'daily' / f'*{var}_correct*.nc'))
 
     # Other variables don't need to scan for corrected data
     else:
